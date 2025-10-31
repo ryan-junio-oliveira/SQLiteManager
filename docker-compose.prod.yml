@@ -1,0 +1,50 @@
+version: '3.8'
+
+services:
+  sqlite-manager:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "80:80"
+    volumes:
+      - sqlite-data:/var/www/html/storage/app/databases
+      - ./storage/logs:/var/www/html/storage/logs
+    environment:
+      - APP_NAME=SQLiteManager
+      - APP_ENV=production
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=false
+      - APP_URL=https://yourdomain.com
+    restart: unless-stopped
+    depends_on:
+      - db
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_DB=sqlite_manager
+      - POSTGRES_USER=sqlite_user
+      - POSTGRES_PASSWORD=${DB_PASSWORD}
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    restart: unless-stopped
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  nginx:
+    image: nginx:alpine
+    ports:
+      - "443:443"
+    volumes:
+      - ./docker/nginx.prod.conf:/etc/nginx/nginx.conf
+      - ./ssl:/etc/ssl/certs
+    depends_on:
+      - sqlite-manager
+    restart: unless-stopped
+
+volumes:
+  sqlite-data:
+  postgres-data:

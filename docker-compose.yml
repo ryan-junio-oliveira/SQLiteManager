@@ -1,0 +1,27 @@
+version: '3.8'
+
+services:
+  sqlite-manager:
+    build: .
+    ports:
+      - "8080:80"
+    volumes:
+      - ./storage/app/databases:/var/www/html/storage/app/databases
+      - ./storage/logs:/var/www/html/storage/logs
+    environment:
+      - APP_NAME=SQLiteManager
+      - APP_ENV=production
+      - APP_KEY=${APP_KEY}
+      - APP_DEBUG=false
+      - DB_CONNECTION=sqlite
+    restart: unless-stopped
+
+  # Optional: Database volume for persistent storage
+  db-storage:
+    image: alpine:latest
+    volumes:
+      - sqlite-data:/data
+    command: sh -c "mkdir -p /data && chmod 777 /data && tail -f /dev/null"
+
+volumes:
+  sqlite-data:
